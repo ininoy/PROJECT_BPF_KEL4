@@ -14,7 +14,7 @@ class PelangganController extends Controller
 {
     public function index()
     {
-        $hotItems = Product::where('is_hot', true)->latest()->get();
+        $hotItems = Product::where('is_hot', true)->latest()->take(8)->get();
         $allProducts = Product::latest()->get();
 
         return view('pelanggan.index', compact('hotItems', 'allProducts'));
