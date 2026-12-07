@@ -1,11 +1,10 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\Product;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
@@ -13,12 +12,12 @@ class AdminController extends Controller
     public function dashboard()
     {
         $totalPelanggan = User::where('role', 'pelanggan')->count();
-        $totalProduk = Product::count();
-        $totalOrder = Order::count();
-        $belumBayar = Order::where('status_pembayaran', 'Belum Dibayar')->count();
-        $sudahBayar = Order::where('status_pembayaran', 'Sudah Dibayar')->count();
-        $pendapatan = Order::where('status_pembayaran', 'Sudah Dibayar')->sum('total_harga');
-        $orders = Order::with('user')->latest()->get();
+        $totalProduk    = Product::count();
+        $totalOrder     = Order::count();
+        $belumBayar     = Order::where('status_pembayaran', 'Belum Dibayar')->count();
+        $sudahBayar     = Order::where('status_pembayaran', 'Sudah Dibayar')->count();
+        $pendapatan     = Order::where('status_pembayaran', 'Sudah Dibayar')->sum('total_harga');
+        $orders         = Order::with('user')->latest()->get();
 
         return view('admin.dashboard', compact(
             'totalPelanggan',
@@ -47,7 +46,7 @@ class AdminController extends Controller
     // --- KELOLA PRODUK BUSANA ---
     public function produk()
     {
-        $products = Product::latest()->get();
+        $products = Product::latest()->paginate(10);
         return view('admin.produk.index', compact('products'));
     }
 
@@ -103,7 +102,7 @@ class AdminController extends Controller
 
         $path = $product->gambar;
         if ($request->hasFile('gambar')) {
-            if ($product->gambar && !str_starts_with($product->gambar, 'http')) {
+            if ($product->gambar && ! str_starts_with($product->gambar, 'http')) {
                 Storage::disk('public')->delete($product->gambar);
             }
             $path = $request->file('gambar')->store('produk', 'public');
@@ -125,12 +124,16 @@ class AdminController extends Controller
     {
         $product = Product::findOrFail($id);
 
-        if ($product->gambar && !str_starts_with($product->gambar, 'http')) {
-            Storage::disk('public')->delete($product->gambar);
+        // Hapus file gambar dari storage jika ada dan bukan link URL eksternal (http/https)
+        if ($product->gambar && ! str_starts_with($product->gambar, 'http')) {
+            if (Storage::disk('public')->exists($product->gambar)) {
+                Storage::disk('public')->delete($product->gambar);
+            }
         }
 
         $product->delete();
-        return back()->with('success', 'Busana berhasil dihapus.');
+
+        return redirect()->route('admin.produk.index')->with('success', 'Busana berhasil dihapus.');
     }
 
     // --- KONFIRMASI PEMBAYARAN ---

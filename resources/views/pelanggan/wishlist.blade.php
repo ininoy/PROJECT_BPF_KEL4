@@ -5,7 +5,7 @@
 <div class="max-w-5xl mx-auto px-10 py-12">
     <h1 class="text-2xl font-bold mb-6">❤️ Daftar Busana Favorit Saya</h1>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        @forelse($wishlists as$w)
+        @forelse($wishlists as $w)
         <div class="border rounded-lg overflow-hidden shadow-sm flex flex-col">
             <img src="{{ $w->product->gambar ? asset('storage/'.$w->product->gambar) : 'https://via.placeholder.com/300x350?text=Busana' }}" class="w-full h-56 object-cover">
             <div class="p-4 flex-1 flex flex-col justify-between">
