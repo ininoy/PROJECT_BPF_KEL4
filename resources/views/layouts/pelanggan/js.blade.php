@@ -1,21 +1,24 @@
 <script>
     console.log('Storefront Project Kelompok Azahra Loaded');
 
-    // Animasi Intip Password
+    // Sembunyikan HANYA tag <img> yang kosong/gagal muat
     document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.toggle-password').forEach(function(icon) {
-            icon.addEventListener('click', function() {
-                const targetSelector = this.getAttribute('data-target');
-                const targetInput = document.querySelector(targetSelector);
+        document.querySelectorAll('img').forEach(function(img) {
+            function hideBrokenImg() {
+                img.style.display = 'none';
+            }
 
-                if (!targetInput) return;
+            if (!img.getAttribute('src') || img.getAttribute('src').trim() === '') {
+                hideBrokenImg();
+                return;
+            }
 
-                const isPassword = targetInput.getAttribute('type') === 'password';
-                targetInput.setAttribute('type', isPassword ? 'text' : 'password');
-
-                this.classList.toggle('bi-eye');
-                this.classList.toggle('bi-eye-slash');
+            img.addEventListener('error', hideBrokenImg, {
+                once: true
             });
+            if (img.complete && img.naturalWidth === 0) {
+                hideBrokenImg();
+            }
         });
     });
 
@@ -55,6 +58,7 @@
         requestAnimationFrame(updateCenterHotCard);
     }
 
+    // Slider Hot Items (Back, Next, Hover, Close X)
     const hotTrack = document.getElementById('hotSliderTrack');
     const prevHotBtn = document.getElementById('prevHotBtn');
     const nextHotBtn = document.getElementById('nextHotBtn');
@@ -124,4 +128,108 @@
             }
         });
     }
+
+    // Floating Pill Search Bar + Tombol X (Hapus Isi Dulu, Baru Tutup Saat Kosong) + Limit 20 Produk
+    (function() {
+        const STEP = 20;
+        let limit = STEP;
+
+        const toggleSearchBtn = document.getElementById('toggleNavbarSearchBtn');
+        const closeSearchBtn = document.getElementById('closeNavbarSearchBtn');
+        const belowHeaderBar = document.getElementById('belowHeaderSearchBar');
+        const navSearchForm = document.getElementById('navbarSearchForm');
+        const navSearchInput = document.getElementById('navbarSearchInput');
+
+        const cards = Array.from(document.querySelectorAll('[data-product-card]'));
+        const loadMoreWrap = document.getElementById('loadMoreContainer');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const remainingLabel = document.getElementById('remainingCountLabel');
+        const visibleLabel = document.getElementById('visibleCountLabel');
+        const totalLabel = document.getElementById('totalMatchedLabel');
+        const emptyBox = document.getElementById('noSearchResultBox');
+
+        function setSearchBarVisibility(show) {
+            if (!belowHeaderBar) return;
+            belowHeaderBar.classList.toggle('hidden', !show);
+            if (show && navSearchInput) {
+                setTimeout(() => navSearchInput.focus(), 60);
+            }
+        }
+
+        function updateCatalogView() {
+            if (cards.length === 0) return;
+
+            const keyword = (navSearchInput ? navSearchInput.value : '').trim().toLowerCase();
+
+            const filtered = cards.filter(card => {
+                if (!keyword) return true;
+                return (card.dataset.search || '').includes(keyword);
+            });
+
+            let shown = 0;
+            cards.forEach(card => card.classList.add('hidden'));
+
+            filtered.forEach((card, index) => {
+                if (index < limit) {
+                    card.classList.remove('hidden');
+                    shown++;
+                }
+            });
+
+            if (visibleLabel) visibleLabel.textContent = shown;
+            if (totalLabel) totalLabel.textContent = filtered.length;
+            if (emptyBox) emptyBox.classList.toggle('hidden', filtered.length > 0);
+
+            const sisa = filtered.length - shown;
+            if (loadMoreWrap && loadMoreBtn) {
+                loadMoreWrap.classList.toggle('hidden', sisa <= 0);
+                if (remainingLabel && sisa > 0) {
+                    remainingLabel.textContent = `(${sisa} produk lagi)`;
+                }
+            }
+        }
+
+        toggleSearchBtn?.addEventListener('click', () => {
+            const isHidden = belowHeaderBar ? belowHeaderBar.classList.contains('hidden') : true;
+            setSearchBarVisibility(isHidden);
+        });
+
+        closeSearchBtn?.addEventListener('click', () => {
+            if (!navSearchInput) {
+                setSearchBarVisibility(false);
+                return;
+            }
+
+            if (navSearchInput.value.trim() !== '') {
+                // Tahap 1: ada isinya -> hapus isinya dulu, tetap buka search bar
+                navSearchInput.value = '';
+                limit = STEP;
+                updateCatalogView();
+                navSearchInput.focus();
+            } else {
+                // Tahap 2: isinya sudah kosong -> tutup search bar
+                setSearchBarVisibility(false);
+            }
+        });
+
+        navSearchInput?.addEventListener('input', () => {
+            limit = STEP;
+            updateCatalogView();
+        });
+
+        navSearchForm?.addEventListener('submit', (e) => {
+            if (!document.getElementById('catalogGrid')) return;
+            e.preventDefault();
+            limit = STEP;
+            updateCatalogView();
+            document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        loadMoreBtn?.addEventListener('click', () => {
+            limit += STEP;
+            updateCatalogView();
+        });
+
+        updateCatalogView();
+    })();
 </script>

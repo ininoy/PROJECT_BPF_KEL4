@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Order;
@@ -124,7 +125,6 @@ class AdminController extends Controller
     {
         $product = Product::findOrFail($id);
 
-        // Hapus file gambar dari storage jika ada dan bukan link URL eksternal (http/https)
         if ($product->gambar && ! str_starts_with($product->gambar, 'http')) {
             if (Storage::disk('public')->exists($product->gambar)) {
                 Storage::disk('public')->delete($product->gambar);

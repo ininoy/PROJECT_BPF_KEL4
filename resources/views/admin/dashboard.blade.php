@@ -12,7 +12,7 @@
         <p class="text-2xl font-bold">{{ $totalPelanggan }}</p>
     </div>
     <div class="bg-white p-5 rounded shadow border-l-4 border-red-600">
-        <p class="text-xs text-gray-500">Pesanan Belum Dibayar (COD)</p>
+        <p class="text-xs text-gray-500">Pesanan Belum Dibayar</p>
         <p class="text-2xl font-bold">{{ $belumBayar }}</p>
     </div>
 </div>

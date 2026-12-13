@@ -1,26 +1,38 @@
 <header class="bg-white border-b sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
-        <!-- Logo Brand -->
-        <a href="{{ route('pelanggan.index') }}" class="text-xl font-extrabold tracking-tight text-gray-900">
-            AZAHRA<span class="text-indigo-600">.</span>
-        </a>
+    <div class="max-w-7xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between gap-4">
+        <!-- Logo + 4 Menu Navigasi Utama -->
+        <div class="flex items-center shrink-0">
+            <a href="{{ route('pelanggan.index') }}" class="text-xl font-extrabold tracking-tight text-gray-900 shrink-0">
+                AZAHRA<span class="text-indigo-600">.</span>
+            </a>
 
-        <!-- 4 Menu Navigasi Utama -->
-        <nav class="hidden md:flex space-x-8 text-sm font-medium text-gray-700">
-            <a href="{{ route('pelanggan.index') }}"
-                class="hover:text-indigo-600 {{ !request('kategori') ? 'text-indigo-600 font-bold' : '' }}">Home</a>
-            <a href="{{ route('pelanggan.index', ['kategori' => 'Busana Anak']) }}"
-                class="hover:text-indigo-600 {{ request('kategori') == 'Busana Anak' ? 'text-indigo-600 font-bold' : '' }}">Busana
-                Anak</a>
-            <a href="{{ route('pelanggan.index', ['kategori' => 'Busana Wanita Dewasa']) }}"
-                class="hover:text-indigo-600 {{ request('kategori') == 'Busana Wanita Dewasa' ? 'text-indigo-600 font-bold' : '' }}">Busana
-                Wanita Dewasa</a>
-            <a href="{{ route('pelanggan.index', ['kategori' => 'Hijab']) }}"
-                class="hover:text-indigo-600 {{ request('kategori') == 'Hijab' ? 'text-indigo-600 font-bold' : '' }}">Hijab</a>
-        </nav>
+            <nav id="navbarCategoryMenu"
+                class="hidden md:flex items-center space-x-6 ml-5 text-sm font-medium text-gray-700 whitespace-nowrap">
+                <a href="{{ route('pelanggan.index') }}"
+                    class="hover:text-indigo-600 {{ !request('kategori') ? 'text-indigo-600 font-bold' : '' }}">Home</a>
+                <a href="{{ route('pelanggan.index', ['kategori' => 'Busana Anak']) }}"
+                    class="hover:text-indigo-600 {{ request('kategori') == 'Busana Anak' ? 'text-indigo-600 font-bold' : '' }}">Busana
+                    Anak</a>
+                <a href="{{ route('pelanggan.index', ['kategori' => 'Busana Wanita Dewasa']) }}"
+                    class="hover:text-indigo-600 {{ request('kategori') == 'Busana Wanita Dewasa' ? 'text-indigo-600 font-bold' : '' }}">Busana
+                    Wanita Dewasa</a>
+                <a href="{{ route('pelanggan.index', ['kategori' => 'Hijab']) }}"
+                    class="hover:text-indigo-600 {{ request('kategori') == 'Hijab' ? 'text-indigo-600 font-bold' : '' }}">Hijab</a>
+            </nav>
+        </div>
 
-        <!-- Ikon Wishlist, Keranjang, dan Profil Orang -->
-        <div class="flex items-center space-x-5 text-gray-700">
+        <!-- Ikon Search, Wishlist, Keranjang, dan Profil Orang -->
+        <div class="flex items-center space-x-5 text-gray-700 shrink-0">
+            <!-- Tombol Ikon Search (24px / h-6 w-6) di Sebelah Kiri Wishlist -->
+            <button type="button" id="toggleNavbarSearchBtn" title="Cari Produk"
+                class="hover:text-indigo-600 transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </button>
+
             <!-- Ikon Wishlist (❤️) -->
             <a href="{{ route('wishlist.index') }}" title="Wishlist" class="hover:text-pink-600 transition relative">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
@@ -49,7 +61,7 @@
                             Admin</a>
                     @else
                         <span class="flex items-center space-x-1 text-xs font-semibold text-gray-800">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none"
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none"
                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -59,7 +71,8 @@
                     @endif
                     <form action="{{ route('logout') }}" method="POST" class="flex items-center m-0">
                         @csrf
-                        <button type="submit" class="text-xs text-red-600 font-semibold hover:underline">Logout</button>
+                        <button type="submit"
+                            class="text-xs text-red-600 font-semibold hover:underline cursor-pointer">Logout</button>
                     </form>
                 </div>
             @else
@@ -87,6 +100,37 @@
                     @endif
                 </div>
             @endauth
+        </div>
+    </div>
+
+    <!-- Floating Pill Search Bar Kecil di Bawah Header -->
+    <div id="belowHeaderSearchBar"
+        class="{{ request('q') ? '' : 'hidden' }} fixed top-[74px] inset-x-0 z-40 flex justify-center px-4 pointer-events-none">
+        <div
+            class="pointer-events-auto w-full max-w-sm bg-white border border-gray-200 rounded-full shadow-md px-3 py-1.5">
+            <form id="navbarSearchForm" action="{{ route('pelanggan.index') }}#katalog" method="GET"
+                class="relative flex items-center w-full">
+                @if (request('kategori'))
+                    <input type="hidden" name="kategori" value="{{ request('kategori') }}">
+                @endif
+                <span class="pl-1 pr-2 text-gray-400 pointer-events-none flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </span>
+                <input type="text" id="navbarSearchInput" name="q" value="{{ request('q') }}"
+                    placeholder="Cari busana..." autocomplete="off"
+                    class="w-full py-1 px-1 text-xs bg-transparent text-gray-800 placeholder-gray-400 border-0 border-none focus:outline-none focus:ring-0">
+                <button type="button" id="closeNavbarSearchBtn" title="Hapus teks / Tutup pencarian"
+                    class="ml-1.5 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition cursor-pointer shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 p-1" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </form>
         </div>
     </div>
 </header>

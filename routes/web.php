@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\PesananController;
 
 // Halaman Utama & Katalog Pelanggan
 Route::get('/', [PelangganController::class, 'index'])->name('pelanggan.index');
@@ -15,8 +17,20 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Webhook Midtrans (tanpa middleware auth agar bisa diakses server Midtrans)
+Route::post('/midtrans/callback', [ShopController::class, 'midtransCallback'])
+    ->name('midtrans.callback');
+
 // Fitur Pelanggan (Wajib Login)
 Route::middleware('auth')->group(function () {
+    // Detail Produk & Aksi dari Halaman Detail
+    Route::get('/produk/{id}', [ShopController::class, 'showProduct'])->name('produk.detail');
+    Route::post('/keranjang/tambah/{id}', [ShopController::class, 'addToCart'])->name('shop.cart.add');
+    Route::post('/checkout/langsung/{id}', [ShopController::class, 'buyNow'])->name('checkout.direct');
+    Route::post('/proses-beli-sekarang', [ShopController::class, 'storeBuyNow'])->name('checkout.store');
+    Route::get('/pesanan/{order}/bayar', [ShopController::class, 'showPayment'])->name('pesanan.bayar');
+    Route::post('/pesanan/{order}/tandai-lunas', [ShopController::class, 'markAsPaid'])->name('pesanan.tandai-lunas');
+
     // Wishlist
     Route::get('/wishlist', [PelangganController::class, 'wishlist'])->name('wishlist.index');
     Route::post('/wishlist/toggle/{id}', [PelangganController::class, 'toggleWishlist'])->name('wishlist.toggle');
@@ -31,7 +45,7 @@ Route::middleware('auth')->group(function () {
 // Fitur Admin (Wajib Login & Role Admin)
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    
+
     // Kelola Pelanggan
     Route::get('/pelanggan', [AdminController::class, 'pelanggan'])->name('pelanggan.index');
     Route::delete('/pelanggan/{id}', [AdminController::class, 'hapusPelanggan'])->name('pelanggan.destroy');

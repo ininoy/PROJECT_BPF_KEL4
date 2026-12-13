@@ -12,12 +12,29 @@ use Illuminate\Support\Facades\Schema;
 
 class PelangganController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $hotItems = Product::where('is_hot', true)->latest()->take(8)->get();
-        $allProducts = Product::latest()->get();
+        $search = trim((string) $request->query('q', ''));
+        $kategori = trim((string) $request->query('kategori', ''));
 
-        return view('pelanggan.index', compact('hotItems', 'allProducts'));
+        $hotItems = Product::where('is_hot', true)->latest()->take(8)->get();
+
+        $query = Product::query();
+
+        if ($kategori !== '') {
+            $query->where('kategori', $kategori);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($subQuery) use ($search) {
+                $subQuery->where('nama_baju', 'like', '%' . $search . '%')
+                         ->orWhere('kategori', 'like', '%' . $search . '%');
+            });
+        }
+
+        $allProducts = $query->latest()->paginate(20)->withQueryString();
+
+        return view('pelanggan.index', compact('hotItems', 'allProducts', 'search', 'kategori'));
     }
 
     // --- WISHLIST ---
